@@ -10,18 +10,20 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from __init__ import cads_wrapper  # noqa: E402
 
 
-def run(chaos, sigma, context, seed=0, sigma_max=1.0, by_name=False):
-    seen = {}
+def run(chaos, sigma, context, seed=0, sigma_max=1.0, by_name=False, direct=None, seen=None):
+    seen = {} if seen is None else seen
 
     def executor(x, timestep, context, *args, **kwargs):
         seen["context"] = context
+        seen["direct"] = kwargs.get("direct_context")
         return x
     options = {"sigmas": torch.tensor([sigma])}
     wrapper = cads_wrapper(chaos, seed, sigma_max)
+    extra = {} if direct is None else {"direct_context": direct}
     if by_name:
-        wrapper(executor, torch.zeros(1), torch.zeros(1), context, None, None, transformer_options=options)
+        wrapper(executor, torch.zeros(1), torch.zeros(1), context, None, None, transformer_options=options, **extra)
     else:
-        wrapper(executor, torch.zeros(1), torch.zeros(1), context, options)
+        wrapper(executor, torch.zeros(1), torch.zeros(1), context, options, **extra)
     return seen["context"]
 
 
@@ -59,6 +61,15 @@ class TestCADS(unittest.TestCase):
     def test_options_by_name_and_sigma_scale(self):
         out = run(50, 14.0, self.context, sigma_max=14.0, by_name=True)
         self.assertFalse(torch.equal(out, self.context))
+
+    def test_ming_direct_context(self):
+        direct = torch.randn(2, 30, 8)
+        seen = {}
+        run(50, 1.0, self.context, by_name=True, direct=direct, seen=seen)
+        self.assertFalse(torch.equal(seen["direct"], direct))
+        seen = {}
+        run(50, 0.5, self.context, by_name=True, direct=direct, seen=seen)
+        self.assertTrue(torch.equal(seen["direct"], direct))
 
 
 if __name__ == "__main__":

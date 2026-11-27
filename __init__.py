@@ -23,6 +23,15 @@ def noised(tokens, gamma, generator):
     return ((mixed - mixed.mean()) / mixed.std() * std + mean).to(tokens.dtype)
 
 
+def noised_batch(context, gamma, generator):
+    context = context.clone()
+    for b in range(context.shape[0]):
+        # Padding (all-zero tokens, as Anima pads to 512) stays as it is.
+        real = context[b].abs().amax(dim=-1) > 0
+        context[b, real] = noised(context[b, real], gamma, generator)
+    return context
+
+
 def cads_wrapper(chaos, seed, sigma_max):
     def wrapper(executor, x, timestep, context, *args, **kwargs):
         # Each model passes transformer_options at its own position.
@@ -31,11 +40,10 @@ def cads_wrapper(chaos, seed, sigma_max):
         gamma = max((1.0 - level) / (1.0 - CADS_END), 1.0 - chaos / 100)
         if gamma < 1.0 and context is not None:
             generator = torch.Generator(device=context.device).manual_seed(seed + int(level * 1e6))
-            context = context.clone()
-            for b in range(context.shape[0]):
-                # Padding (all-zero tokens, as Anima pads to 512) stays as it is.
-                real = context[b].abs().amax(dim=-1) > 0
-                context[b, real] = noised(context[b, real], gamma, generator)
+            context = noised_batch(context, gamma, generator)
+            # Ming-Image carries the prompt's own tokens beside its query tokens.
+            if kwargs.get("direct_context") is not None:
+                kwargs["direct_context"] = noised_batch(kwargs["direct_context"], gamma, generator)
         return executor(x, timestep, context, *args, **kwargs)
     return wrapper
 
