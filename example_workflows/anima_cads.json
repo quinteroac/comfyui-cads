@@ -169,7 +169,7 @@
    "widgets_values": [
     768,
     1360,
-    1
+    4
    ]
   },
   {
@@ -436,7 +436,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "Anima + turbo LoRA (8 euler steps), CADS. Run it several times with the seed incrementing.\nAnima reacts weakly: chaos 85-100 changes mostly colors, outfit and background."
+    "Anima + turbo LoRA (8 euler steps), CADS. A batch of 4 from one seed: each image gets its own prompt noise.\nAnima reacts weakly: chaos 85-100 changes mostly colors, outfit and background."
    ]
   }
  ],

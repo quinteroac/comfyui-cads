@@ -389,7 +389,7 @@
    "widgets_values": [
     1024,
     1024,
-    1
+    4
    ]
   },
   {
@@ -545,7 +545,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "Ming-Image 0.2 Design (12 euler steps), CADS. Run it several times with the seed incrementing.\nchaos 50-85 changes pose and framing (seen through the window, wider shots); at 85 an extra person may appear; 100 can break an image."
+    "Ming-Image 0.2 Design (12 euler steps), CADS. A batch of 4 from one seed: each image gets its own prompt noise.\nchaos 50-85 changes pose and framing (seen through the window, wider shots); at 85 an extra person may appear; 100 can break an image."
    ]
   }
  ],

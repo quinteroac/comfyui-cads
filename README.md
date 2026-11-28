@@ -22,7 +22,6 @@ Tested on flow models with their distilled few-step setups:
 | Model | Follows the prompt | Leaves the prompt from |
 |---|---|---|
 | MOSS Image (8-step DMD LoRA, er_sde) | 30–50 | about 65 |
-| MiniMax H3 Image (6 LCM steps) | 50–85 | 100 (text, other styles) |
 | Anima (turbo LoRA, 8 euler steps) | 85–100, mostly colors and background | — |
 | Ming-Image 0.2 Design (12 euler steps) | 50–85 (pose, framing; an extra person may appear at 85) | 100 (can break an image) |
 
@@ -30,8 +29,7 @@ With few steps only the first one or two steps are above 90% noise, so models li
 
 ## Example workflows
 
-- `moss_image_cads_grid.json`: MOSS Image, a batch of 4 from one seed with CADS.
-- `h3_image_cads.json`, `anima_cads.json`, `ming_image_cads.json`: one image per run; let the seed increment.
+- `moss_image_cads_grid.json`, `anima_cads.json`, `ming_image_cads.json`: a batch of 4 from one seed with CADS.
 - `moss_image_same_composition.json`: the opposite, core nodes only: the first 2 of 8 steps run once and fix the composition, then a batch of 4 finishes them with er_sde noise.
 
 ## Tests
